@@ -1,6 +1,12 @@
 # Task tracking file - not for commit
 TASKS.md
 
+# Console examples - development helper
+console_examples.rb
+
+# API test examples - development helper
+api_examples.curl
+
 # Rails
 *.rbc
 capybara-*.html
@@ -38,6 +44,7 @@ config/master.key
 
 # unless supporting rvm < 1.11.0 or doing something fancy, ignore this:
 .rvmrc
+log 
 
 # if using bower-rails ignore default bower_components path bower.json files
 /vendor/assets/bower_components
@@ -69,6 +76,9 @@ yarn-debug.log*
 
 /tmp/*
 !/tmp/.keep
+
+/log/*
+!/log/.keep
 
 # Ignore pidfiles, but keep the directory.
 /tmp/pids/*
