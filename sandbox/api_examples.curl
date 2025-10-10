@@ -1,0 +1,77 @@
+# API Test Examples - Copy and paste these curl commands
+
+# Start the server first:
+# rails server
+
+# 🎯 User Story 1: Create Finance Terms with Multiple Insurance Policies
+curl -X POST http://localhost:3000/api/v1/finance_terms \
+  -H "Content-Type: application/json" \
+  -d '{
+    "finance_terms": {
+      "due_date": "2025-12-31",
+      "insurance_policies_attributes": [
+        {
+          "premium": 200.00,
+          "tax_fee": 50.00,
+          "insured_name": "Test Customer 1"
+        },
+        {
+          "premium": 300.00,
+          "tax_fee": 50.00,
+          "insured_name": "Test Customer 2"
+        }
+      ]
+    }
+  }'
+
+# 🎯 User Story 2: Agree to Finance Terms
+curl -X PATCH http://localhost:3000/api/v1/finance_terms/1/agree
+
+# 🎯 User Story 3: List and Filter Finance Terms
+
+# List all finance terms
+curl "http://localhost:3000/api/v1/finance_terms"
+
+# Filter by status
+curl "http://localhost:3000/api/v1/finance_terms?status=agreed"
+curl "http://localhost:3000/api/v1/finance_terms?status=non_agreed"
+
+# Filter by downpayment amount
+curl "http://localhost:3000/api/v1/finance_terms?downpayment_filter=gt:200"
+curl "http://localhost:3000/api/v1/finance_terms?downpayment_filter=lt:100"
+curl "http://localhost:3000/api/v1/finance_terms?downpayment_filter=eq:200"
+
+# Sort by downpayment
+curl "http://localhost:3000/api/v1/finance_terms?sort_by=downpayment&sort_order=desc"
+curl "http://localhost:3000/api/v1/finance_terms?sort_by=downpayment&sort_order=asc"
+
+# Sort by due date
+curl "http://localhost:3000/api/v1/finance_terms?sort_by=due_date&sort_order=asc"
+
+# Combined filtering and sorting
+curl "http://localhost:3000/api/v1/finance_terms?status=non_agreed&downpayment_filter=gt:100&sort_by=due_date&sort_order=asc"
+
+# Pagination
+curl "http://localhost:3000/api/v1/finance_terms?page=1&per_page=10"
+
+# 🔍 Get specific finance term
+curl "http://localhost:3000/api/v1/finance_terms/1"
+
+# ❌ Test validation errors
+curl -X POST http://localhost:3000/api/v1/finance_terms \
+  -H "Content-Type: application/json" \
+  -d '{
+    "finance_terms": {
+      "due_date": "2020-01-01",
+      "insurance_policies_attributes": [
+        {
+          "premium": -100,
+          "tax_fee": 50.00,
+          "insured_name": ""
+        }
+      ]
+    }
+  }'
+
+# 🔍 Pretty print JSON responses (add | python3 -m json.tool to any curl command)
+curl -s "http://localhost:3000/api/v1/finance_terms/1" | python3 -m json.tool

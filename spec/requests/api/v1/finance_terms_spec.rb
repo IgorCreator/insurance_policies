@@ -21,16 +21,16 @@ RSpec.describe 'Api::V1::FinanceTerms', type: :request do
         }
       }
     end
-    
+
     context 'with valid parameters' do
       it 'creates finance terms with correct calculations' do
         expect {
           post '/api/v1/finance_terms', params: valid_params, as: :json
         }.to change(FinanceTerm, :count).by(1)
          .and change(InsurancePolicy, :count).by(2)
-        
+
         expect(response).to have_http_status(:created)
-        
+
         json_response = JSON.parse(response.body)
         expect(json_response['downpayment']).to eq('200.0')
         expect(json_response['amount_financed']).to eq('400.0')
@@ -38,7 +38,7 @@ RSpec.describe 'Api::V1::FinanceTerms', type: :request do
         expect(json_response['insurance_policies'].length).to eq(2)
       end
     end
-    
+
     context 'with invalid parameters' do
       let(:invalid_params) do
         {
@@ -54,19 +54,19 @@ RSpec.describe 'Api::V1::FinanceTerms', type: :request do
           }
         }
       end
-      
+
       it 'returns validation errors' do
         post '/api/v1/finance_terms', params: invalid_params, as: :json
-        
+
         expect(response).to have_http_status(:unprocessable_entity)
-        
+
         json_response = JSON.parse(response.body)
         expect(json_response['error']['message']).to eq('Validation failed')
         expect(json_response['error']['details']).to be_present
       end
     end
   end
-  
+
   describe 'PATCH /api/v1/finance_terms/:id/agree' do
     let!(:finance_term) do
       ft = FinanceTerm.new(due_date: 1.month.from_now, status: :non_agreed)
@@ -74,29 +74,29 @@ RSpec.describe 'Api::V1::FinanceTerms', type: :request do
       ft.save!
       ft
     end
-    
+
     it 'successfully agrees to finance terms' do
       expect {
         patch "/api/v1/finance_terms/#{finance_term.id}/agree"
       }.to change { finance_term.reload.status }.from('non_agreed').to('agreed')
-      
+
       expect(response).to have_http_status(:ok)
-      
+
       json_response = JSON.parse(response.body)
       expect(json_response['status']).to eq('agreed')
       expect(json_response['agreed_at']).to be_present
     end
-    
+
     it 'returns 404 for non-existent finance term' do
       patch '/api/v1/finance_terms/99999/agree'
-      
+
       expect(response).to have_http_status(:not_found)
-      
+
       json_response = JSON.parse(response.body)
       expect(json_response['error']['message']).to eq('Finance term not found')
     end
   end
-  
+
   describe 'GET /api/v1/finance_terms' do
     let!(:agreed_term) do
       ft = FinanceTerm.new(due_date: 2.months.from_now, status: :agreed, agreed_at: 1.day.ago)
@@ -104,39 +104,39 @@ RSpec.describe 'Api::V1::FinanceTerms', type: :request do
       ft.save!
       ft
     end
-    
+
     let!(:non_agreed_term) do
       ft = FinanceTerm.new(due_date: 1.month.from_now, status: :non_agreed)
       ft.insurance_policies.build(premium: 100.00, tax_fee: 25.00, insured_name: "Pending Customer")
       ft.save!
       ft
     end
-    
+
     it 'returns all finance terms with pagination' do
       get '/api/v1/finance_terms'
-      
+
       expect(response).to have_http_status(:ok)
-      
+
       json_response = JSON.parse(response.body)
       expect(json_response['data']).to be_an(Array)
       expect(json_response['pagination']).to include('page', 'per_page', 'total')
     end
-    
+
     it 'filters by status' do
       get '/api/v1/finance_terms', params: { status: 'agreed' }
-      
+
       expect(response).to have_http_status(:ok)
-      
+
       json_response = JSON.parse(response.body)
       expect(json_response['data'].length).to eq(1)
       expect(json_response['data'].first['status']).to eq('agreed')
     end
-    
+
     it 'filters by downpayment amount' do
       get '/api/v1/finance_terms', params: { downpayment_filter: 'gt:100' }
-      
+
       expect(response).to have_http_status(:ok)
-      
+
       json_response = JSON.parse(response.body)
       # Should only return the agreed_term with higher downpayment
       expect(json_response['data'].length).to eq(1)

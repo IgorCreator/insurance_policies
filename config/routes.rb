@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   # API routes
   namespace :api do
     namespace :v1 do
-      resources :finance_terms, only: [:create, :show, :index] do
+      resources :finance_terms, only: [ :create, :show, :index ] do
         member do
           patch :agree
         end
